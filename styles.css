@@ -7,18 +7,23 @@
 }
 
 :root {
-  --ink: #111827;
-  --muted: #6b7280;
-  --panel: #f8fafc;
-  --panel-hover: #ffffff;
-  --stroke: rgba(255, 255, 255, 0.48);
-  --shadow: 0 18px 55px rgba(0, 28, 84, 0.28);
-  --radius: 14px;
+  --radius: 14px; /* the one corner radius used everywhere on the page */
   --content-width: 548px;
+  --page-gutter: 22px; /* space between the content and the screen edge */
+  --avatar-size: 152px;
+  --profile-gap: 18px; /* space between the photo and the title */
   --card-logo-size: 44px;
   --card-logo-inset-x: 10px;
   --card-logo-inset-y: 8px;
-  --logo-radius: 14px;
+  /* The lit edges of a glass card: a thin outline, a bright top edge with light
+     pooling under it, and blue light coming up from the bottom edge. */
+  --glass-edges:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 14px 16px -14px rgba(255, 255, 255, 0.42),
+    inset 0 -16px 18px -16px rgba(96, 165, 250, 0.6);
+  --glass-shadow: 0 12px 30px -14px rgba(37, 99, 235, 0.7);
+  --glass-glow: 0 0 0 1px rgba(191, 219, 254, 0.35), 0 16px 38px -12px rgba(56, 149, 255, 0.95);
   --title-font: "Fredoka", "Arial Rounded MT Bold", "Avenir Next Rounded", ui-rounded, sans-serif;
 }
 
@@ -28,18 +33,63 @@
 
 html {
   min-height: 100%;
-  background: #04101f;
+  background: #02040a;
+  /* Stop phones from enlarging text by themselves when turned sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  color: var(--ink);
+  color: #f1f5f9;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: 0;
+  /* Colours taken from the profile photo's backdrop. The middle of the page,
+     where the glass sits, stays near-black; a faint blue lift behind the
+     header keeps it from going flat. The blue lives at the edges (below). */
   background:
-    radial-gradient(circle at 50% 22%, rgba(36, 112, 226, 0.34), transparent 34rem),
-    linear-gradient(180deg, #1358d8 0%, #0f49bd 36%, #082e82 68%, #021735 100%);
+    radial-gradient(ellipse 54rem 17rem at 50% 7rem, rgba(14, 92, 190, 0.2), transparent 100%),
+    linear-gradient(180deg, #050a17 0%, #02040a 46rem);
+}
+
+/* Soft neon glows that stay put while the page scrolls. min-height: 100vh
+   keeps the layer one size while a phone's address bar slides away. */
+body::before {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  min-height: 100vh;
+  pointer-events: none;
+  content: "";
+  /* Blue glow down the left and right edges, fading to dark toward the
+     middle, plus a low glow along the bottom. */
+  background:
+    radial-gradient(ellipse 40vw 80vh at 0% 38%, rgba(20, 108, 218, 0.56), transparent 100%),
+    radial-gradient(ellipse 40vw 80vh at 100% 58%, rgba(14, 92, 190, 0.56), transparent 100%),
+    linear-gradient(0deg, rgba(14, 92, 190, 0.24), transparent 30%);
+}
+
+/* The moving mesh network, drawn by the script at the end of app.js. It fades
+   in once the first frame is ready. */
+.mesh {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.mesh.is-live {
+  opacity: 1;
 }
 
 a {
@@ -63,7 +113,9 @@ button {
   width: min(100%, 720px);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 30px 22px 34px;
+  /* max() keeps the content clear of notches and rounded screen corners. */
+  padding: max(30px, env(safe-area-inset-top)) max(var(--page-gutter), env(safe-area-inset-right))
+    max(34px, env(safe-area-inset-bottom)) max(var(--page-gutter), env(safe-area-inset-left));
   flex-direction: column;
   align-items: center;
 }
@@ -73,33 +125,26 @@ button {
   width: min(100%, var(--content-width));
   margin-top: 0;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 14px 18px;
+  gap: 14px var(--profile-gap);
   align-items: center;
   justify-content: center;
   text-align: left;
 }
 
 .avatar-slot {
-  display: grid;
-  width: 152px;
-  height: 152px;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
   grid-row: 1 / span 2;
   justify-self: start;
-  place-items: center;
   overflow: hidden;
-  color: #dbeafe;
-  font-size: 1.4rem;
-  font-weight: 900;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05)),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0 10px, rgba(255, 255, 255, 0.04) 10px 20px),
-    #6b7280;
+  background: #050a17; /* the photo's own backdrop colour, shown while it loads */
   border: 3px solid rgba(255, 255, 255, 0.88);
-  border-radius: 15px;
+  border-radius: var(--radius);
   box-shadow: 0 18px 38px rgba(0, 24, 67, 0.24);
 }
 
 .avatar-slot img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -120,32 +165,41 @@ h1 {
 }
 
 .socials {
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: flex-start;
+  display: grid;
+  grid-auto-columns: minmax(0, 46px);
+  grid-auto-flow: column;
+  justify-content: start;
   align-self: start;
-  gap: 15px;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 
+/* Each social icon sits in its own square of liquid glass (the glass itself is
+   set with the link cards below). The squares shrink together on narrow
+   screens, so the row always fits beside the photo. */
 .social-link {
+  position: relative;
   display: grid;
-  width: 32px;
-  height: 32px;
+  aspect-ratio: 1;
   place-items: center;
-  color: rgba(255, 255, 255, 0.93);
+  overflow: hidden;
+  color: #fff;
   font-size: 0.78rem;
   font-weight: 900;
   padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
   cursor: pointer;
-  transition: transform 160ms ease, background-color 160ms ease;
 }
 
-.social-link svg,
+@supports not (aspect-ratio: 1) {
+  .social-link {
+    height: 42px;
+  }
+}
+
+.social-link svg {
+  width: 56%;
+  height: 56%;
+}
+
 .logo-slot svg {
   width: 28px;
   height: 28px;
@@ -167,11 +221,6 @@ h1 {
   stroke-width: 2.5;
 }
 
-.social-link:hover {
-  background: rgba(255, 255, 255, 0.14);
-  transform: translateY(-2px);
-}
-
 .links {
   display: grid;
   width: min(100%, var(--content-width));
@@ -185,45 +234,135 @@ h1 {
   min-height: calc(var(--card-logo-size) + var(--card-logo-inset-y) * 2);
   padding: var(--card-logo-inset-y) 18px var(--card-logo-inset-y) var(--card-logo-inset-x);
   grid-template-columns: var(--card-logo-size) 1fr var(--card-logo-size);
+  column-gap: 8px; /* keeps a long title from touching the logo on narrow phones */
   align-items: center;
-  color: #111827;
+  color: #fff;
   overflow: hidden;
-  background: #fff;
+}
+
+/* Liquid glass, shared by the link cards and the social squares: the page
+   behind shows through, softly blurred and brightened, under a light sheen.
+   The blue tint keeps white text and icons easy to read whatever passes
+   behind. */
+.link-card,
+.social-link,
+.logo-slot[data-glass] {
+  background:
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.07) 38%,
+      rgba(255, 255, 255, 0.03) 62%,
+      rgba(147, 197, 253, 0.12) 100%
+    ),
+    rgba(22, 52, 128, 0.3);
+  -webkit-backdrop-filter: blur(9px) saturate(190%) brightness(1.12);
+  backdrop-filter: blur(9px) saturate(190%) brightness(1.12);
   border: 0;
   border-radius: var(--radius);
-  box-shadow: none;
-  transition: box-shadow 180ms ease, transform 180ms ease;
+  box-shadow: var(--glass-edges), var(--glass-shadow);
+  transition: box-shadow 200ms ease, transform 200ms ease;
 }
 
+/* Browsers that cannot blur what is behind get a more solid card instead. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .link-card,
+  .social-link {
+    background-color: rgba(12, 28, 74, 0.9);
+  }
+}
+
+/* People who have asked their device for less transparency get the same. */
+@media (prefers-reduced-transparency: reduce) {
+  .link-card,
+  .social-link {
+    background-color: rgba(12, 28, 74, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* A soft highlight that follows the mouse across a link card. */
 .link-card::before {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
   content: "";
-  background:
-    radial-gradient(ellipse at 50% 100%, rgba(56, 189, 248, 0.32), transparent 58%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(37, 99, 235, 0.12) 100%),
-    linear-gradient(90deg, rgba(59, 130, 246, 0.12), rgba(14, 165, 233, 0.08), rgba(59, 130, 246, 0.12));
+  background: radial-gradient(
+    15rem circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    rgba(219, 234, 254, 0.3),
+    rgba(96, 165, 250, 0.1) 45%,
+    transparent 72%
+  );
   opacity: 0;
-  transition: opacity 180ms ease;
+  transition: opacity 200ms ease;
 }
 
-.link-card:hover,
-.link-card:focus-visible {
-  background: #fff;
-  box-shadow:
-    inset 0 -14px 28px rgba(37, 99, 235, 0.12),
-    0 12px 26px rgba(0, 30, 95, 0.18);
-  transform: translateY(-1px);
+/* The rim: a one-pixel edge that catches light at the top left and bottom
+   right, the way thick glass does. */
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .link-card::after,
+  .social-link::after,
+  .logo-slot[data-glass]::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    padding: 1px;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.16) 26%,
+      rgba(255, 255, 255, 0.03) 55%,
+      rgba(125, 211, 252, 0.7) 100%
+    );
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
 }
 
-.link-card:hover::before,
+.link-card:focus-visible,
+.social-link:focus-visible {
+  box-shadow: var(--glass-edges), var(--glass-glow);
+}
+
 .link-card:focus-visible::before {
   opacity: 1;
 }
 
-.link-card[data-pinned="true"] {
-  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.14);
+/* Hover only where there is a real mouse, so nothing stays lit after a tap on
+   a phone. */
+@media (hover: hover) {
+  .link-card:hover,
+  .social-link:hover {
+    box-shadow: var(--glass-edges), var(--glass-glow);
+    transform: translateY(-1px);
+  }
+
+  .link-card:hover::before {
+    opacity: 1;
+  }
+}
+
+.link-card:active {
+  transform: scale(0.985);
+}
+
+.social-link:active {
+  transform: scale(0.94);
 }
 
 .link-card:focus-visible,
@@ -243,14 +382,48 @@ h1 {
   color: #64748b;
   font-size: 0.76rem;
   font-weight: 900;
+  /* No background here on purpose. Every logo is a solid tile from
+     logos/tiles/, so this box only rounds the logo's own pixels. A background
+     under the logo would leak out as a thin light line around the corners. */
   background: transparent;
   border: 0;
-  border-radius: var(--logo-radius);
-  box-shadow: none;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(2, 8, 30, 0.35);
 }
 
-.logo-slot[data-kind="circle"] {
-  border-radius: var(--logo-radius);
+/* Safety net for a logo that has not been through tools/make-logo-tiles.py:
+   a white backing so dark artwork stays visible. It stops short of the edge,
+   so a proper tile hides it completely and it can never show as an outline. */
+.logo-slot::before {
+  position: absolute;
+  top: 1.5px;
+  right: 1.5px;
+  bottom: 1.5px;
+  left: 1.5px;
+  z-index: -1;
+  content: "";
+  background: #fff;
+  border-radius: calc(var(--radius) - 1.5px);
+}
+
+/* A card whose icon is one of the built-in ones rather than a brand logo (the
+   Inquiries card) shows it in a glass square like the social icons, so it
+   reads as separate from the brand links. It sits on the card's glass, so it
+   has no blur of its own. */
+.logo-slot[data-glass] {
+  color: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--glass-edges);
+}
+
+.logo-slot[data-glass]::before {
+  content: none;
+}
+
+.logo-slot[data-glass] svg {
+  width: 56%;
+  height: 56%;
 }
 
 .logo-slot .icon-line {
@@ -272,9 +445,16 @@ h1 {
   object-fit: cover;
 }
 
-.logo-slot[data-image-fit="product-only"] img {
-  /* Hide the small branding above the glasses. */
-  clip-path: inset(20% 0 0);
+.logo-slot[data-image-fit="product-only"]::after {
+  /* Hide the small branding above the glasses with a white strip. The tile
+     underneath is white there, so the strip is invisible. */
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 80%;
+  left: 0;
+  content: "";
+  background: #fff;
 }
 
 .logo-slot[data-image-fit="trim-padding"] img {
@@ -288,9 +468,10 @@ h1 {
   justify-self: center;
   overflow-wrap: anywhere;
   font-size: 1.02rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.25;
   text-align: center;
+  text-shadow: 0 1px 3px rgba(2, 8, 30, 0.55);
 }
 
 .pin-marker {
@@ -301,14 +482,15 @@ h1 {
   height: 30px;
   justify-self: end;
   place-items: center;
-  color: #2563eb;
-  background: rgba(148, 163, 184, 0.18);
-  border-radius: 999px;
+  color: #fff;
+  /* A white pin on its own, lifted off the glass by a soft white glow. */
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.55)) drop-shadow(0 1px 2px rgba(2, 8, 30, 0.5));
 }
 
-.pin-marker .fa-solid {
-  font-size: 0.92rem;
-  line-height: 1;
+.pin-marker svg {
+  width: 15px;
+  height: 20px;
+  fill: currentColor;
 }
 
 .status-toast {
@@ -322,7 +504,7 @@ h1 {
   font-weight: 700;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 999px;
+  border-radius: var(--radius);
   box-shadow: 0 18px 55px rgba(0, 20, 70, 0.24);
   opacity: 0;
   pointer-events: none;
@@ -340,40 +522,30 @@ h1 {
     --card-logo-size: 42px;
     --card-logo-inset-x: 9px;
     --card-logo-inset-y: 8px;
+    --page-gutter: 12px;
+    --avatar-size: clamp(98px, 29vw, 126px);
+    --profile-gap: clamp(14px, 5vw, 20px);
   }
 
   .page-shell {
-    padding: 22px 12px 28px;
+    padding-top: max(22px, env(safe-area-inset-top));
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
   }
 
   .profile {
-    margin-top: 0;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 18px 20px;
+    row-gap: 18px;
   }
 
-  .avatar-slot {
-    width: clamp(112px, 29vw, 126px);
-    height: clamp(112px, 29vw, 126px);
-  }
-
+  /* The title is one line and about 5.5 times as wide as its font size, so
+     this sizes it to fill the space beside the photo on any phone, from the
+     narrowest to the widest, without ever running off the screen. */
   h1 {
-    font-size: clamp(2.78rem, 11.2vw, 3.12rem);
+    font-size: min(3.12rem, calc((100vw - var(--page-gutter) * 2 - var(--avatar-size) - var(--profile-gap)) / 5.5));
     transform: translateY(-4px);
   }
 
   .socials {
-    gap: 10px;
-  }
-
-  .social-link {
-    width: 30px;
-    height: 30px;
-  }
-
-  .social-link svg {
-    width: 26px;
-    height: 26px;
+    gap: 8px;
   }
 
   .links {
@@ -385,27 +557,8 @@ h1 {
     padding-right: 12px;
   }
 
-  .logo-slot {
-    border-radius: var(--logo-radius);
-  }
-
   .link-title {
     font-size: 0.98rem;
-  }
-}
-
-@media (max-width: 380px) {
-  .profile {
-    gap: 16px 16px;
-  }
-
-  .avatar-slot {
-    width: clamp(98px, 27vw, 106px);
-    height: clamp(98px, 27vw, 106px);
-  }
-
-  h1 {
-    font-size: clamp(2.42rem, 10.8vw, 2.68rem);
   }
 }
 

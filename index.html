@@ -2,20 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Silicon Brief links, inquiries, projects, and socials.">
+    <meta name="theme-color" content="#050a17">
+    <meta name="color-scheme" content="dark">
     <title>Silicon Brief</title>
-    <link rel="icon" type="image/png" href="Profile.png">
-    <link rel="apple-touch-icon" href="Profile.png">
-    <link rel="preload" href="styles.css" as="style">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png?v=95396fa8">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2cc2361b">
+    <link rel="preload" href="assets/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <canvas class="mesh" data-mesh aria-hidden="true"></canvas>
     <main class="page-shell">
       <section class="profile" aria-labelledby="profile-title">
-        <div class="avatar-slot" data-avatar-placeholder role="img" aria-label="Silicon Brief logo">
-          <span>SB</span>
+        <div class="avatar-slot">
+          <img src="assets/profile.webp?v=b86874ec" alt="Silicon Brief profile photo" width="480" height="480" fetchpriority="high" decoding="async">
         </div>
         <h1 id="profile-title">Silicon Brief</h1>
         <nav class="socials" aria-label="Social links" data-socials></nav>
