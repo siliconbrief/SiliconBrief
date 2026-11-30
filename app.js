@@ -8,6 +8,7 @@ const socials = [
 
 const links = [
   { title: "Inquiries", href: "mailto:leonsmedia@iflytalent.com", icon: "mail", initials: "IN", pinned: true },
+  { title: "Flashforge Creator 5 Pro", href: "https://flashforge.sjv.io/6kY7nK", image: "logos/tiles/Flashforge Creator 5 Pro.webp?v=988e1967", initials: "FF" },
   { title: "CapCut", href: "https://www.capcut.com/my-edit?utm_medium=social&utm_source=tiktok&utm_campaign=siliconbrief", image: "logos/tiles/CapCut.webp?v=dce5e96d", initials: "CC" },
   { title: "DJI Mic Mini 2", href: "https://www.amazon.es/dp/B0G39C97WQ?maas=maas_adg_A6726963C0EDFB646BC7CBE8518B35CF_afap_abs&ref_=aa_maas&tag=maas", image: "logos/tiles/DJI Mic Mini 2.webp?v=b15fbe13", imageFit: "trim-padding", initials: "DJ" },
   { title: "PixVerse", href: "https://pixverse.onelink.me/0gRx/siliconbrief", image: "logos/tiles/PixVerse.webp?v=90fcba83", initials: "PV" },
